@@ -1,613 +1,145 @@
-# Data Security Project: Comprehensive Cryptographic Implementation Suite
+# **Cryptographic Implementation Suite: Finite Fields, Elliptic Curves, and Threshold Signatures**
 
-> **Student Image Hash** → All cryptographic operations are performed on the SHA-256 hash of your personal image (`student.jpg`).
+A comprehensive collection of advanced cryptographic primitives implemented in **PARI/GP**. This project demonstrates practical applications of applied cryptography, including secure hash parameter conversion, ElGamal public-key encryption (over both finite fields and elliptic curves), ECDSA, and Distributed Key Generation via Pedersen Threshold Signatures.
 
----
+All cryptographic operations in this suite are deterministically driven by the SHA-256 hash of an input file, ensuring verifiable and reproducible execution across all scripts.
 
-## Table of Contents
+## **Table of Contents**
 
-1. [Project Overview](#1-project-overview)
-2. [File Structure](#2-file-structure)
-3. [Prerequisites & Installation](#3-prerequisites--installation)
-4. [Step-by-Step Execution Guide](#4-step-by-step-execution-guide)
-   - [Step 1 – Place Your Image](#step-1--place-your-student-image)
-   - [Step 2 – Extract the Hash](#step-2--extract-the-sha-256-hash)
-   - [Step 3 – Update Scripts](#step-3--update-the-hash-in-every-script)
-   - [Step 4 – Hash Conversion](#step-4--run-hash-conversion)
-   - [Step 5 – ElGamal Finite Field](#step-5--run-elgamal-over-finite-field)
-   - [Step 6 – ElGamal Elliptic Curve](#step-6--run-elgamal-over-elliptic-curve--ecdsa)
-   - [Step 7 – Pedersen Threshold](#step-7--run-pedersen-threshold-signature)
-   - [Step 8 – Run Everything](#step-8--run-all-scripts-at-once-optional)
-5. [Technical Details](#5-technical-details)
-   - [Hash Conversion](#51-hash--parameter-conversion)
-   - [ElGamal Finite Field](#52-elgamal-over-finite-field)
-   - [ElGamal Elliptic Curve](#53-elgamal-over-elliptic-curve--ecdsa)
-   - [Pedersen Threshold](#54-pedersen-threshold-signature)
-6. [Expected Output](#6-expected-output-summary)
-7. [Troubleshooting](#7-troubleshooting)
-8. [Grading Rubric Reference](#8-grading-rubric-reference)
+1. [Core Features](#bookmark=id.cshl45r1txt7)  
+2. [Project Architecture](#bookmark=id.xyabrauyjjuc)  
+3. [Prerequisites](#bookmark=id.dlcdl43uvct3)  
+4. [Getting Started](#bookmark=id.te9oqdjz4id4)  
+5. [Technical Specifications](#bookmark=id.xaljwayzxxj4)  
+6. [Author](#bookmark=id.8ed7ix4zqnn2)
 
----
+## **Core Features**
 
-## 1. Project Overview
+This suite consists of four primary cryptographic modules:
 
-This project implements four cryptographic primitives in **PARI/GP**, all operating on the SHA-256 hash of a student image:
+* **Hash-to-Parameter Conversion:** Hex-to-integer translation and modulus reduction of 256-bit hash values.  
+* **Finite Field ElGamal (![][image1]):** Key generation, encryption, decryption, and digital signatures utilizing 512-bit safe primes.  
+* **Elliptic Curve ElGamal & ECDSA:** Implementation over the secp256k1 standard, including try-and-increment message-to-point mapping.  
+* **Pedersen (2,3) Threshold Signatures:** Distributed signature generation utilizing Feldman's Verifiable Secret Sharing (VSS) and Lagrange interpolation.
 
-| Script | Cryptographic Primitive | Points |
-|--------|------------------------|--------|
-| `01_hash_conversion.gp` | Hex → Integer conversion, modulus reduction | 1 |
-| `02_elgamal_finite.gp` | ElGamal Encryption + Signature over Z_p | 3 |
-| `03_elgamal_ec.gp` | EC ElGamal + ECDSA over secp256k1 | 3 |
-| `04_pedersen_threshold.gp` | Pedersen (2,3) Threshold Signature + Feldman VSS | 3 |
-| **Total** | | **10** |
+## **Project Architecture**
 
----
+crypto-project/  
+│  
+├── input.jpg                    ← Target file for SHA-256 hashing  
+├── extract\_hash.sh              ← Bash utility to extract the 64-char hash  
+│  
+├── 01\_hash\_conversion.gp        ← Module 1: Integer conversion & reduction  
+├── 02\_elgamal\_finite.gp         ← Module 2: ElGamal over Z\_p  
+├── 03\_elgamal\_ec.gp             ← Module 3: EC ElGamal & ECDSA implementation  
+├── 04\_pedersen\_threshold.gp     ← Module 4: Pedersen threshold & VSS  
+│  
+└── run\_all.sh                   ← Automated execution pipeline
 
-## 2. File Structure
+## **Prerequisites**
 
-```
-crypto-project/
-│
-├── student.jpg                  ← YOUR student image (you must add this!)
-├── extract_hash.sh              ← Step 1: extracts sha256sum → hash.txt
-│
-├── 01_hash_conversion.gp        ← Task 2.2.1: Hex→integer, Mod reduction
-├── 02_elgamal_finite.gp         ← Task 2.3.1: ElGamal over Z_p
-├── 03_elgamal_ec.gp             ← Task 2.3.2: EC ElGamal + ECDSA
-├── 04_pedersen_threshold.gp     ← Task 2.4: Pedersen threshold + VSS
-│
-├── run_all.sh                   ← Runs all four scripts in sequence
-└── README.md                    ← This file
-```
+This suite relies on **PARI/GP** (version 2.11+) for high-performance arbitrary-precision mathematics.
 
----
+**Ubuntu/Debian Installation:**
 
-## 3. Prerequisites & Installation
+sudo apt-get update  
+sudo apt-get install \-y pari-gp
 
-### On Ubuntu (required for hash extraction + PARI/GP)
+\# Verify installation  
+gp \--version
 
-```bash
-# Update package lists
-sudo apt-get update
+## **Getting Started**
 
-# Install PARI/GP
-sudo apt-get install -y pari-gp
+Follow these steps to initialize the environment and run the cryptographic suite.
 
-# Verify installation
-gp --version
-# Expected output: GP/PARI CALCULATOR Version 2.x.x ...
-```
+### **1\. Initialize the Target Hash**
 
-> **Note:** All scripts were developed for **PARI/GP version 2.11+**.  
-> Run `gp --version` to confirm. If you have an older version, run `sudo apt-get upgrade pari-gp`.
+Place your target file (e.g., input.jpg) in the root directory and run the hash extraction tool. The system will compute the SHA-256 hash of the raw bytes.
 
----
+chmod \+x extract\_hash.sh  
+bash extract\_hash.sh input.jpg
 
-## 4. Step-by-Step Execution Guide
+*Note the 64-character hash output saved to hash.txt.*
 
-> ⚠️ **Follow every step exactly, in order. Do not skip any step.**
+### **2\. Configure the Modules**
 
----
+Inject the generated hash into the .gp scripts to serve as the master message element. You can do this automatically using sed:
 
-### Step 1 – Place Your Student Image
+HASH=$(cat hash.txt)  
+sed \-i "s/a8d9e3f2b1c4762534890fedc219ba3456789012cdef0abcd1234567890abcde/$HASH/g" \*.gp
 
-Copy your personal image into the `crypto-project/` directory and rename it `student.jpg`:
+### **3\. Execute the Suite**
 
-```bash
-# Navigate to the project directory
-cd /path/to/crypto-project
+You can execute the entire pipeline sequentially or run modules individually.
 
-# Copy your image (replace ~/Pictures/myphoto.jpg with your actual path)
-cp ~/Pictures/myphoto.jpg ./student.jpg
+**Run All Modules:**
 
-# Confirm the file exists
-ls -lh student.jpg
-```
+chmod \+x run\_all.sh  
+bash run\_all.sh
 
-> The image format does not matter (`.jpg`, `.png`, etc.) — just name it `student.jpg`.  
-> The SHA-256 hash is computed on the raw file bytes, not the visual content.
+**Run Individually:**
 
----
+gp \-q \< 01\_hash\_conversion.gp  
+gp \-q \< 02\_elgamal\_finite.gp  
+gp \-q \< 03\_elgamal\_ec.gp  
+gp \-q \< 04\_pedersen\_threshold.gp
 
-### Step 2 – Extract the SHA-256 Hash
+## **Technical Specifications**
 
-Run the provided Bash script to compute the hash:
+### **1\. Modulus Reduction & Conversion**
 
-```bash
-# Make the script executable (first time only)
-chmod +x extract_hash.sh
+The 256-bit SHA-256 hash is converted from a 64-character ASCII hex string into a large integer ![][image2]. Because ![][image2] is approximately 256 bits, it fits securely within the 512-bit finite field subgroups and 256-bit elliptic curve fields used in subsequent modules.
 
-# Run the hash extraction
-bash extract_hash.sh student.jpg
-```
+### **2\. ElGamal over Finite Field**
 
-**Expected output:**
-```
-============================================================
-  SHA-256 Hash Extraction for Cryptography Project
-============================================================
+* **Group Setup:** Generates a 512-bit safe prime ![][image3] to prevent Pohlig-Hellman attacks by eliminating small subgroup factors.  
+* **Key Exchange:** Computes public key ![][image4] where ![][image5] is a primitive root.  
+* **Signature Verification:** Validates standard ElGamal signatures by ensuring ![][image6].
 
-  Image file  : student.jpg
-  File size   : 245K
+### **3\. ElGamal & ECDSA over secp256k1**
 
-  H_img = 7a3f9c2e1b84d65091a2f3e4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c
-  Length: 64 characters (must be 64)
+* **Curve Parameters:** Implements the standard Bitcoin/Ethereum curve ![][image7].  
+* **Message Mapping:** Maps the integer ![][image2] to a valid point ![][image8] on the curve using a deterministic try-and-increment algorithm, utilizing Euler's criterion for quadratic residues.  
+* **Verification:** Computes ![][image9] and verifies the ECDSA signature by checking ![][image10].
 
-  ✓ Hash saved to: hash.txt
-============================================================
-```
+### **4\. Pedersen Threshold Signature & Feldman VSS**
 
-> **Write down your 64-character `H_img` value — you will need it in the next step.**
+* **Threshold parameters:** Configured for an ![][image11] access structure.  
+* **Polynomial Commitments:** The dealer generates ![][image12]. Public commitments ![][image13] and ![][image14] allow players to independently verify their shares without exposing the master secret.  
+* **Lagrange Reconstruction:** Aggregates partial signatures using Lagrange basis polynomials to reconstruct the master signature ![][image15], validating against the public commitment ![][image16].
 
----
+## **Author**
 
-### Step 3 – Update the Hash in Every Script
+**Mazen Monib** *Developed as part of Master's level research in Computer Science and Distributed System Security.*
 
-Open each of the four `.gp` scripts and replace the placeholder hash with **your** `H_img` value.
+[image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAaCAYAAACzdqxAAAABiElEQVR4Xu1UPUsDQRTMkVgpqGA4va9NDiwEEeHQQiwtxNLY5QcINjairWBhK8Eq2Cj4L1KIra1VQNA0dqYXRGfwnayvSHJ3IggODLs77+3w9u3elUr/+HXUarVlY0xb+BBFUU8T+oHeNxTY1ALfwVewCaOdlKL36/X6qt43ENg8jY13qPoWnLVj0LdzmRIwPoLhsa3ByEDvslosHTs2KiowOIXBQirQFLinKWKHdnIhwLAjfW0nSTKm47lAIzHtxHE8qeN54PDYNGUr7EAQBPP2OhNg2ADf+AJUiHewrrTRYD6fFN9vHyYbdiwMw0XP82ZsbSTwfdJQqm2osAPtRGnD4ft+IBd1hYuKMM4J16hJ7DHNx2n2UciSsS4W7/8S69aXKUFBNg/iuaSXMd+SApqphxjfpOvcQM9XjHxM6a8AvNB5mYEKd2nIOcYEpi/QNnVeVvAyrzFWOIfxmfmJr1Pa8IQKp6rV6oSO5wbbwJ5qvQjYgj3wGcfvua47rhOKgH0lyt/UP48P3MVtZkTSCqMAAAAASUVORK5CYII=>
 
-The line to change looks like this in **all four scripts**:
+[image2]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAaCAYAAAC6nQw6AAABRElEQVR4Xu2SPUvEQBCGIyoIHniIMZivzUdlZREtBJVrr7X1L1xlYyc2/hIRmwMrsdDCUn/AlYKIICjaKegV+gzZhM1qp2VeeNmZd2ZnsjNxnBYt/hFJknQtadLWxM/zfFFipl5DKbUNX+B5GIbznIM4ju85P0XLsmwuiqI17Af4Cp/xNxtFJInAkIt7nF9whL1fFMW0biDaETyVfBoF2HfwynXdTl0IoZ+m6ZYE4CNFMiO2qwsNDG1ZlV9/xlNnKr2GDl56njdraEP4Ls8ytB0pTpGDSmtAdz60tFs48n1/QUtT+CfwA66buTV0ob6ljeEx5oT2U1UO/FpmGwRBaOY7MhdlPcspu78RK4w8WciYc4O5YpYLqMF7e5Jkad2qc6VxeQXtCV6Qf8PsVs07AvnBfvxkjfVqyKYotPTrxlq0+CO+AdFoUXqpLKNeAAAAAElFTkSuQmCC>
 
-```gp
-H_img = "a8d9e3f2b1c4762534890fedc219ba3456789012cdef0abcd1234567890abcde";
-```
+[image3]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF0AAAAaCAYAAADVLFAXAAADWElEQVR4Xu2Yy2sTURTGE1rFFyhqjTbJTJOiYBVE4gNrd4oPfCx8/A26EaEBBV2oi+5ciLhwJ+LCTRYKdiF0EXRhXemidSEIWgqCpRZERVtfv+PcKzfHPiaxnSYyH3zcueeeO3POmXPPmSSRiBEjRowYMeYYLS0ty7LZ7GZhW1vbCr1ej/A8L8+Q1PKGQCqVWur7/hhODDF+hD/z+fwGrVcvKBQKC7B1D3aWJVn0et3DOHAzk8kslrmMZPoVeQm5XG6H1p8NmJe8VctnAnadZt97SQr4oWGDjuHd4gSBP6Lk4thbc4RnFdyzAO9peTUQe6sOent7+xqGJjsnq1K8yUWOSiTA+L0YP64zz2YTdm1x5RZu3ZfT0tHRsdBdnw7zEnSa1TY2vIEDHOf1jEWceMT4GV4UJ/SeucRkhpugD7a2tq52xElkx+Er+Bze5aXsY3whL8/RmxaRB11qJsols0kcG+f6kqwR+APMv0vt0vsEphYeQv9EWKLfmaiyw3MKs8a2oitnfhV+4b6HZc54y+gNp9PpjKs7Hbyogy5BINOPWoPl2q4h60I2wfjS3RMl/CCTJ2xjtcCmTchH4UZH93c/gBdcXQsJCGvrNEmq/dzvoZZLiQ17yqsKugUbBn3VqDDmlHGi7KhGBp7bCUew6Zxew7bLrPW6fYd5Cf7wpigtyM/AIU32vIPfJpEPTtVDNGoN+ifYJyXDiJqNExL06xXKEUA+D3nuMM6cTATlqJnr3WT8SlPW+mC3u4f5ayE6aVc+E7yoy4uFCW6PM8+J0/Ar3OXqWnjBER8xe8PyAc1wib6XBvd+6jkZ6wdHviyjKRNld93oTMASl82ufCbMS9Dli8AE5EbCNDmux+AdJ/MjARnOY/0BY08FKSW3rZ40d6f/NOH0WT/oP11WJyz+NehS98Uenv8kdAMXQ9nQ7weZ9Jgb3Gcshm0iswlsOa+DbSlrVk9sQzYqL4LxmRc0Qv1JGQq1Bt1k9192Gpa1fgXEGeNQkje1Srq21qlH2K8RMx70aygtglqDXjOk+2NsrzdFx28U4EOPfG1peRjIn2n4f03L5wzS6f0aOn49gaAtx4d+avx2vVaX8Cp/Lf75odEIILPXYvMx1wdkO7VejBgxYsSIEeM/wi+lDCFJSh17WwAAAABJRU5ErkJggg==>
 
-Replace it with **your actual hash**:
+[image4]: <data:image/png;base64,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>
 
-```gp
-H_img = "7a3f9c2e1b84d65091a2f3e4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c";
-```
+[image5]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAaCAYAAABhJqYYAAABAUlEQVR4XmNgGAUDBRilpaWFRUVFedAlUICCgkK4vLz8MyA+IScn9whI1wBpV3R1IMAIlHwHxFYgjrKyshiQfQWIi1BUKSkp8YNMk5WV1YGJAW3hAIptBTpJBlktA9AqF6DEP2R3AsWUgGLPQZqQ1YIkyoES/9HEwAYgi8EkMBQD+VXoYmAA9IwsUOI2kMkoIyMjBGSvBSkE4gPoasEA6DlToOQnoBsvAW2qB7J/A3ErujoMANSQDjIZaIAfigTQWk5FRUU7FRUVPqgQC1DhGiB+DgoRFMVAgQkgU0CeBPGBppoD+V+B/OkgjSiKQSYCJfKBeANQ0VSQYqAwI4qikQIAFyM4fQgUcOwAAAAASUVORK5CYII=>
 
-**Files to edit (all four):**
+[image6]: <data:image/png;base64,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>
 
-```bash
-# Use sed to replace in all scripts at once (replace YOUR_HASH_HERE with your hash):
-HASH=$(cat hash.txt)
-sed -i "s/a8d9e3f2b1c4762534890fedc219ba3456789012cdef0abcd1234567890abcde/$HASH/g" \
-    01_hash_conversion.gp \
-    02_elgamal_finite.gp \
-    03_elgamal_ec.gp \
-    04_pedersen_threshold.gp
+[image7]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALcAAAAaCAYAAAD17M2vAAAHc0lEQVR4Xu1abYhWRRS+y1r0nX3Yqrvvnd11aXONPtgK+sAfUZSYEe7+sCwoKvqzQSZkCIEUEgWSlPShpvhDLDJIatHMH4KBG0JfrARbCxqbYmJLgovf2/O8c2abPd53730/9t2r3gcO986ZmXPPnDkzc2bmBkGGDBmCwBgzDfQGaHVLS8s1Oj+FqIWuc0Efgt5FukYXyJCBjv0+6Hs6uKRPhGG4RJdLE6DjTtDe6dOn3zhlypSrmOZTlzsf0djYOBl0meZfAOAEVKuZ4wo4xgrQoaamplZJ74dxN+hyaQL0ewJ6LsRrDR0c75vwPkmXO9+AdsxH27Y0Nzdfq/MuANSgfRur3bZaOMgVLgEFjsHAy7z8NKMGuj6Zy+Xu0hnjCUwEs93g0nmlgo4N+gXtadR51cSMGTNugh67QP9UekWEvLdAW6vt4A41CEn60HlGZ6QN0PN+GOpn0F9BBZ0sCfDNpaBh0Eno8acm+Oevuk4cIOs31H1a86uNhoaGy6HLHGlfRZ27vr7+BsjsQTtfC6rcZzRwBxrXovlpBg0GY33U3t5+ic6LQ11d3ZVo852aHwfU2SidX4h26Dox4JLdM1EzWhSgzzFTYecmMPAXQO5R9Fm7zhsXcKYGVsGxr4ezNKQ9LBHDr/DSdKg5fpkkoIFBX2l+HPCtbsb6Po92A/8nUIfPTwJu4FFvpuZPJMbLuQljDzEGNL9ocGYbS0Fx7B2gF2DkTjzXgbp0uWpC66zT0O80BuArkpyE9O+IFXMuPynKcO4ufaIBOR+Xsty6057W1tardR7BfJ6guHf0V51apWoZJ3vpc0Bd8Y1pY/kBZVK2K1Osc0u5kbbzm4VWU2P3F8OaXxS4zEHIQdBJ0OJAPi4G2wL6HPy1/JCiomfBCoEx/2OMW41duj6Djrfg/QBo0LUBvHdAG7jEoczb4D+oBSVBqc4dBdqT8armxwHfb4b+BzUfvP2uP9hWPPeIXbjROyMh1WJQv/D/QLk7fBlcicFfQ/uJDNpxE/l+OeRNpUxQL+hHY1egIZPQuVFuPnTow3MrZNfjfSX1MbYPnwnUgKfdkXfM5xUFjhoI+IAzgrG7336OTOY54aBuXS8hGCPeBzmdSQnl57JDtCAfKNNBA/E9l8vdLQY+ztMQPA8b2+H583i2BXLnlXNSQjuEFXBuyJgFve7V/CRA3QdQ95TmczaG0y0y1sH3OYfkAEKdbeB9jfzXAzk7NrY/R+J2WZHprDscTyY7rtK97jssB3l9/l5LBgW/G+vc7AfosZ31pc5R0POBvWjrAp2B/If9OsZeGu4PilzlRmDsjndOaOM5ftSFGlzGN4POIu+hUZUmEDD8zTDSc4E0GPotFL2X89YUeY+UensqSz8NOoooEzb4VvMjlv6C4AAxZcxCHKBsp+YTTjZol+IvIfk8lNnDsqwj6SOgAe4F/HJOJp7NaOftxjpj1MqRKCyBnE5ORGLjke8TRvqQNvaPm10oFic7FhDSAxqEArcyzWUD6X0kvuvyKQHDk/WmQgMQMl4OI47sIP9v0OkI/l52vJYTBZRdzg7U/KRgaFWoPh2FDkNHUPwo597Jsqwj6WHjrXQOsvEdoF1DGVgs55ch3HeTOiDKzjQ2dLrO43HjmA+r/LKVdO5ToO5G2QCxUUifBW0OUnqrJ7eOe9kJeuapJOgIYRlhCTuSHQoa0nlJ4RxM84nxcG6mhc9VvWLOjcnzcZRf6/OMtQ2d+yWf70LlpLILQpRf6tI0CnnaOMWASwxkfCOyk9JhfHOWluWhhqciMMTkUOJQ4w1KzKS3hSp2KxflOre3rI93WLJT8ZM4N8OSo3oF8mTO9N5LDkscjJ2leWvr806ABkBNip8fYHF7sFiY0Y7MjeCwkZ+ORhWcYHDpEt1WGbtb53t+UCLvWbyvSxoHJ0W5zg2dXhU9S3Zuxveo3x+cu4ryVOhRYwf5bseUgwL+D/Smbw+x2RDkzWbabRTB64GcqeTxybQZvaG8B+lB/wRFQhe2q1/C2TE3fsaGJBxMbl9HXge+tyyqz9zkpflFw9hz6+OgL4wsExC+PohRuNqQBnOUf0nDGHvMxdMS6r2m7FEegXKdm8st7WkilvUiwA3+Jj3ZUKbIzhMHPycpnyf0lLGzts/L6yPO/CloCHV/4BO8T/RRIPLakPcvvwHagvfdxs7ceXnk++U1zP+bf/4OwRWd+hwICviYtGNQ80sClJts5BBflF2gy6QBjXLZ4NLulMMvU0mU69xyLMdz+bKuktkfYQU2zoXgLmiiZlEH5yN8Ms3ycjkU95uq2/wztMpfKI1VT/q4G3W26bxiwGVtEYS86BhyFtkbd6N1sYDHj7DPSs2vNuRPvFVBgZkuzfA2/0d0XhQY5rBsWROsi+WMxEESq61mjKXLZph4oG8OhWNvuFMJrlomYtNbAJzlV8KxtyfdqBYELz2MvZ3cCKGdpVwPZ6gO5Pbwu7CE/1MmCtB1Hv3KUdy9ibFX+/M1P8NFAG6a4STvmRJ+w0072traLjUl/gOUIUOGDBkyZMiQIUOG6uI/m9KKg3eaEa4AAAAASUVORK5CYII=>
 
-echo "Hash updated in all scripts."
-```
+[image8]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAaCAYAAABGiCfwAAABo0lEQVR4Xu2Vv0tCURTHjQyKaqlE0ve8moE4NUhbbQ1J1CD9GFzaGhqCxnb/AWmyGttcC4eGoK2WlpacXGpOqMGg+py8Dx4Hh56+JfALX+695/vu99xz3n0aiQzxr2GMKcIavICPljKXWC2VSh0lk8lZva8vYJjHcJvxEn6n0+l9WXsk1oHvcEPv7RuYVSWZjpN8nfgXbGazWVfrgUEFC5i9wrbWiJXkEPCT51a0Hhiu625ZwwetETsVjQrvQ3l3mFVssvMe2gvsUNWm1gIjFotNYXZrk5V90igVrxJ7g0VfvH/4WviUSCTmtB4qfC2ss4xqPTT4W8gFONB6qPBd+Q/auaz1UEGSM9vCa6lS6x7QD2FeWs0BnyXGuGu6t3SHcR62et7YTCazhNi2ify80c/S3nHiJfYwmKZcKIkzr2DecBxnwnQPIskG/+gFYiSGYmwPcAVPRGMsmzBvM2bH8C6Xy03bdy2VrFlNEleocgYu6r1BEcWsDquyMN2/pRY/X45d/7aQive8AwyEeDw+yTAic2mj0NMKhcKYVOXpQwzxZ/wAfGV2XO7mZeQAAAAASUVORK5CYII=>
 
-Or edit manually with any text editor (nano, gedit, vim):
+[image9]: <data:image/png;base64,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>
 
-```bash
-nano 01_hash_conversion.gp
-# Find: H_img = "a8d9e3..."
-# Replace with your hash value
-```
+[image10]: <data:image/png;base64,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>
 
----
+[image11]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAaCAYAAAB8WJiDAAAEuUlEQVR4Xu2ZTYgcRRTHe9gIil/xY91kP6Z6P3AJfiGLSvwIHhQNUZGoGEiEXIIiAQ+SRHPSo4giqyIsevAgQfEmEYx7WAmI4EEWEgJC0IhGiITgksCqZOPvn67G2jfT0z0z2dkZ6R88uvu9qq5X9ape1fREUUlJyf+PPi8lXcLY2Ni1U1NTl1l90+glzrn3ua1YW8nqQUy2ILNDQ0PD1lYYBbdarX7Aiz6ytm4ljuPL8Xc917XW1mNUCN4N9OXe0dFRZ42C2OzAPp9lz4XKTyHHh4eHJ6yt28DHKwjqG/j7O9dPuf6NHBsZGbnLli2CJokGN1qlrYm2v0NOIb8i55HpgYGBK8MyWoD09TNsM6G+EOPj4zdR8QgveM3auhFm8zv4emhiYuIaPRPYB/D/L+QMcqctn4cf4JMtr442UJv05ZHIb4tKw/hyAZnV3huWRbcRWQh1haDSHHJQKc/auhF8nfeDcIDHNS5ZgSe8btqWz6PVeu2iVUq7s9739ame+8Pep895XBNU0bb0PPqNoS4XKpxD9lu9p88GXs5YXSfRfsXM36RUrWdW9JTvwxJ+PWrL51Bpsd6lQG2/pWzU399/Vap0yYJTgGdtqtY2RH/3hbpc/Ms2W71ShGYRsohsxZF1fs87iZzXPnhJju9topTt+zBT1B8NrK+zTOjTx7bsCqPUvGzvx4+j3p+arOKSbFWzshtChXNaBVavPRnbbuQE9l+4fusPMhUFl+cl9A/ZeiGsstso83RR4b1P2ndkQdl78OFF5CyyJ13RRaDuWj9Ym5GvtRfqOVxJllb6Mjg4eKN9Tx4aV5dxnpB/6A9PTk5ebW2ZKIDqXKjDuRjd7jj5KXIBeS/67/ex9j2t7KVqToA7gU7+LskqStNbrL0BF/vRDX0Q/jvEDP48EzX4FlEvXo3oy6ugALNyn0ifGdAhdD9LdB+WXSW0l30iP5Ej1pgFq3bAJT8Nu6EPOuu8ij+nrMGSF68aGlVgNl2H7TSyIdXhyDY/mOGq7hj49DDBuSMK2ka3z/u0FBRtCHXup/w/UTP72cpQwZe9+DKffofgej26+6Ja3zSZM+NVFwov+AGroZqcUOfMKe+ABjJOTp4V7V9BlWVQ7l0/8EUlN0C+nA55Dwa6/UXrp6STIn2mH7dr8oRlQlwLfSmS/unHTuQQsi7VUe/xuM6Bz+/Bx5V9rC0T78x2qxfoP7ROumRw1bgOW6+Htk5A+2fx6aXIr2Dub0H3h/rB/S7pNGF5XpDOfjAQ/mxxEPktStLjK9zviTqckWhzqx//GlGQbXl0Y67O6bohLvlEVlPJz5Y5u0eh+xL5ica+4fpmaOsEtPuYS7aN7zXBuP4p4f7ZyAfI+34x07iMdOaSwV1EfohX4SdfOr6uTnBdxi8bnYV85iyOSwbiaL0jfVz/Q36fPm9m2DqCgsEq3YQP23TNCk41OUPUDbDQSm7006jboC/TTaVnoX2HiotNz4wegBl/q4Jo9b2IAkucjll9LsE/FV8087GgB9CJ822r7FWI0QvKtFZfGGbI3azmH62+V+FwdXP6j1Mvo0MicfmK4L4ctXsI5CUbmvoMVrLiENy9yHNRu8EtKSkpKSkp6Qj/AlyBbovdJ24tAAAAAElFTkSuQmCC>
 
-### Step 4 – Run Hash Conversion
+[image12]: <data:image/png;base64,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>
 
-```bash
-gp -q < 01_hash_conversion.gp
-```
+[image13]: <data:image/png;base64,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>
 
-**What this does:**
-- Converts your 64-char hex hash `H_img` to the large integer `m` using `fromdigits(v, 16)`
-- Demonstrates modulus reduction `m mod p` for three different moduli
-- Prints the bit length of `m` (should be ~256 bits)
+[image14]: <data:image/png;base64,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>
 
-**Expected output (values will differ for your hash):**
-```
-================================================================
-  01 — Hash & Parameter Conversion
-================================================================
+[image15]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAaCAYAAACHD21cAAABNUlEQVR4Xu2Rvy4GQRTFZ/MpJCLRbWTtzm4UG72GRoeGAolCo9FJvIJHEKVoRCdaTyDRKJQS0UhUCqKgER+/MxlfxvUnURInOZnde865c2fGub8B7/1wXddDSSmL/BxFUYwQOCB4DW/hJf9TrIvIfdYfUJblOIabqqq2YikjNKMa7KbeHrQT4nkMvRuJ8CbaU1oLaNt2EOFY46mB1Wk2h3Zo6+Ei4BV8ofuqMztSH4OTaS0Acz/CkYKRZ5x3FKljvR+AcZ7AcxIW72m67L57BoOMc20QfIgNdq0hQKPamkBgXUH0PasF6NZsTYi3qR23rRae4qsggRXYZcdZq0lcgHfeXDf/+zS8aJrGp/UeNAaGNdZHeAp3dCbWE9ba+t/QwTChjzzPB+g+rfFotOR+8AT/+J14Bd6OSaUzYTsvAAAAAElFTkSuQmCC>
 
-Master Hash (H_img):
-  7a3f9c2e1b84d65091a2f3e4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c
-  Character count: 64  (must be 64)
-
---- Step 1: Hex → Integer Conversion ---
-  m = 55323...  [large 256-bit integer]
-  Bit length  : 256 bits  (SHA-256 → 256 bits)
-
---- Step 2: Modulus Reduction ---
-  m mod p1 = ...   (True since m < p1)
-  ...
-================================================================
-  Hash & Parameter Conversion: COMPLETE
-================================================================
-```
-
-✅ **Check:** Bit length must be close to 256.
-
----
-
-### Step 5 – Run ElGamal over Finite Field
-
-```bash
-gp -q < 02_elgamal_finite.gp
-```
-
-**What this does:**
-
-1. **Safe Prime Generation:** Finds a 512-bit safe prime `p = 2q+1` starting from `nextprime(2^511)`. This takes a few seconds.
-2. **Primitive Root:** Finds `g` with order `p-1` in Z_p.
-3. **Key Generation:** Private key `x = 12345`, public key `y = g^x mod p`.
-4. **Encryption:** Computes ciphertext `(c1, c2)` and decrypts to verify `M' == M`.
-5. **Signature:** Computes `(r, s)` and verifies `g^m ≡ y^r · r^s (mod p)`.
-
-**Expected output (abbreviated):**
-```
-================================================================
-  02 — ElGamal over Finite Field
-================================================================
-
-Master Hash  H_img = ...
-Message integer  m = ...
-
---- [1] Generating 512-bit Safe Prime p = 2q+1 ---
-    q = [511-bit prime]
-    p = [512-bit prime]
-    isprime(p) = 1
-    isprime(q) = 1
-    Bit length of p: 512 bits
-
---- [2] Finding Primitive Root g ---
-    g = 2   (or small integer)
-    g^q mod p = [p-1]   (correct: g has order p-1)
-
-================================================================
-  PART A: ElGamal Encryption & Decryption
-================================================================
-
-Ciphertext  (c1, c2):
-  c1 = [large number]
-  c2 = [large number]
-
-Decryption:
-  M' = [same as M]
-  ✓  DECRYPTION CORRECT: M' == M
-
-================================================================
-  PART B: ElGamal Digital Signature & Verification
-================================================================
-
-Signature  (r, s):
-  r = [large number]
-  s = [large number]
-
-Verification:
-  LHS = g^m mod p   = [value]
-  RHS = y^r·r^s mod p = [same value]
-  ✓  SIGNATURE VALID: LHS == RHS
-```
-
-✅ **Check:** Both `✓ DECRYPTION CORRECT` and `✓ SIGNATURE VALID` must appear.
-
----
-
-### Step 6 – Run ElGamal over Elliptic Curve + ECDSA
-
-```bash
-gp -q < 03_elgamal_ec.gp
-```
-
-**What this does:**
-
-1. **Curve Setup:** Initialises secp256k1 curve `y^2 = x^3 + 7` over the 256-bit field prime. Verifies the standard base point `G` lies on the curve.
-2. **EC Key Generation:** Private key `d = 54321`, public key `Q = d·G`.
-3. **Message Mapping:** Maps `m` to a curve point `P_m` using try-and-increment.
-4. **EC ElGamal:** Encrypts `P_m` → `(C1, C2)`, decrypts, verifies `P_m' == P_m`.
-5. **ECDSA Sign:** Computes signature `(r, s)` on `e = m mod n`.
-6. **ECDSA Verify:** Computes `R' = u1·G + u2·Q`, checks `R'.x mod n == r`.
-
-**Expected output (abbreviated):**
-```
-================================================================
-  03 — ElGamal over Elliptic Curve + ECDSA (secp256k1)
-================================================================
-
---- [1] secp256k1 Parameters ---
-  ellisoncurve(E, G): 1  (must be 1)
-
---- Key Generation ---
-  Private key  d = 54321
-  Q = d·G:  [256-bit coordinates]
-
---- Message-to-Point Mapping ---
-  Verify P_m on curve: 1
-
---- Decryption ---
-  ✓  DECRYPTION CORRECT: P_m' == P_m
-
---- Verification ---
-  ✓  ECDSA SIGNATURE VALID: R'.x mod n == r
-```
-
-✅ **Check:** `✓ DECRYPTION CORRECT` and `✓ ECDSA SIGNATURE VALID` must appear.
-
----
-
-### Step 7 – Run Pedersen Threshold Signature
-
-```bash
-gp -q < 04_pedersen_threshold.gp
-```
-
-**What this does:**
-
-1. **Group Setup:** Same 512-bit safe prime `p = 2q+1` and generator `g` as script 02.
-2. **Dealer Phase (Feldman VSS):**
-   - Secret `a = m mod q`
-   - Polynomial `f(x) = a + a1·x` (degree 1 for threshold 2)
-   - Three shares: `s1 = f(1)`, `s2 = f(2)`, `s3 = f(3)`
-   - Commitments: `C0 = g^a`, `C1 = g^a1` (publicly verifiable)
-3. **Share Verification:** Checks `g^{s_i} ≡ C0 · C1^i (mod p)` for each player.
-4. **Partial Signatures:** `sigma_i = s_i · H_m mod q`
-5. **Correctness Proofs:** Verifies `g^{sigma_i} ≡ (C0 · C1^i)^{H_m} (mod p)`.
-6. **Lagrange Aggregation:** Combines players 1 and 2 with `λ_1 = 2, λ_2 = -1`.
-7. **Verification:** Checks `g^S ≡ C0^{H_m} (mod p)`.
-
-**Expected output (abbreviated):**
-```
-================================================================
-  04 — Pedersen (2,3) Threshold Signature with Feldman VSS
-================================================================
-
---- Share Verification ---
-  Player 1:  g^s1 ≡ C0·C1^1  ✓  Share 1 VALID
-  Player 2:  g^s2 ≡ C0·C1^2  ✓  Share 2 VALID
-  Player 3:  g^s3 ≡ C0·C1^3  ✓  Share 3 VALID
-
---- Proof of Correctness ---
-  Player 1: g^sigma1 ≡ (C0·C1^1)^H_m  ✓  Partial signature 1 CORRECT
-  Player 2: g^sigma2 ≡ (C0·C1^2)^H_m  ✓  Partial signature 2 CORRECT
-  Player 3: g^sigma3 ≡ (C0·C1^3)^H_m  ✓  Partial signature 3 CORRECT
-
---- Aggregated Signature ---
-  S == a·H_m mod q: 1  (✓ Lagrange reconstruction correct)
-
---- Verification ---
-  ✓  THRESHOLD SIGNATURE VALID: g^S == C0^H_m (mod p)
-```
-
-✅ **Check:** All shares valid, all partial sigs correct, final `✓ THRESHOLD SIGNATURE VALID`.
-
----
-
-### Step 8 – Run All Scripts at Once (Optional)
-
-```bash
-chmod +x run_all.sh
-bash run_all.sh
-```
-
-This runs scripts 01 through 04 sequentially and stops immediately if any error occurs.
-
----
-
-## 5. Technical Details
-
-### 5.1 Hash & Parameter Conversion
-
-**Algorithm:**
-```
-H_img  →  Vecsmall(H_img)  →  ASCII codes  →  digit vector  →  fromdigits(v, 16)  →  m
-```
-
-**Key PARI/GP functions used:**
-- `Vecsmall(s)` — converts string `s` to a vector of ASCII codes
-- `fromdigits(v, b)` — interprets vector `v` as a number in base `b`
-- `Mod(m, p)` — creates a residue-class object
-- `lift(Mod(m, p))` — extracts the integer representative in `[0, p-1]`
-
-**Why SHA-256?**
-SHA-256 produces 256 bits = 64 hex characters = a single large integer that fits into:
-- A 256-bit elliptic curve field (secp256k1)
-- A 512-bit safe prime subgroup (as a message, since 2^256 < 2^512)
-
----
-
-### 5.2 ElGamal over Finite Field
-
-**System parameters:**
-
-| Symbol | Meaning | How chosen |
-|--------|---------|------------|
-| `q` | Large prime (511-bit) | `nextprime(2^511)` |
-| `p = 2q+1` | Safe prime (512-bit) | Both `p` and `q` must be prime |
-| `g` | Primitive root mod `p` | Smallest `g` with `g^q ≢ 1 (mod p)` |
-| `x` | Private key | Random in `[1, p-2]` |
-| `y = g^x mod p` | Public key | Exponentiation |
-
-**Why safe primes?** For `p = 2q+1`, the group Z_p* has order `p-1 = 2q`. The only subgroups have orders 1, 2, q, 2q. This prevents Pohlig-Hellman attacks (which exploit small subgroup factors).
-
-**Encryption correctness:**
-```
-c1 = g^k,  c2 = M·y^k = M·g^(xk)
-Decrypt: c2 / c1^x = M·g^(xk) / g^(kx) = M  ✓
-```
-
-**Signature correctness:**
-```
-r = g^k,  s = k^{-1}(m - xr) mod (p-1)
-Verify: y^r · r^s = g^(xr) · g^(ks) = g^(xr+ks)
-Since ks = m - xr, we get xr + ks = m, so g^m ✓
-```
-
----
-
-### 5.3 ElGamal over Elliptic Curve + ECDSA
-
-**secp256k1 parameters:**
-
-| Parameter | Value |
-|-----------|-------|
-| Field prime `p` | `0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F` |
-| Curve order `n` | `0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141` |
-| Generator `Gx` | `0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798` |
-| Generator `Gy` | `0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8` |
-| Equation | `y^2 = x^3 + 7 (mod p)` |
-
-**Message-to-Point (Try-and-Increment):**
-```
-x ← m mod p_curve
-Repeat:
-  rhs ← x^3 + 7 mod p_curve
-  If rhs is a quadratic residue: y ← sqrt(rhs) mod p; return (x, y)
-  x ← x + 1
-```
-Since `p ≡ 3 (mod 4)`, the square root is computed as `rhs^((p+1)/4) mod p` — a single exponentiation.
-
-**ECDSA Verification:** Uses the equation `u1·G + u2·Q = R'` where:
-- `u1 = e·s^{-1} mod n`
-- `u2 = r·s^{-1} mod n`
-Valid iff `R'.x mod n == r`.
-
-**PARI/GP EC functions used:**
-- `ellinit([a4, a6], p)` — curve over F_p
-- `ellpow(E, P, k)` — scalar multiplication k·P (fast double-and-add internally)
-- `elladd(E, P, Q)` — point addition
-- `ellneg(E, P)` — point negation -P
-- `ellisoncurve(E, P)` — membership test
-
----
-
-### 5.4 Pedersen Threshold Signature
-
-**Scheme: (t=2, n=3) — any 2 of 3 players can sign**
-
-**Dealer Phase (Feldman VSS):**
-```
-Secret: a = m mod q
-Polynomial: f(x) = a + a1·x  (mod q),  degree t-1 = 1
-Shares: s_i = f(i)  for i = 1,2,3
-Commitments: C0 = g^a mod p,  C1 = g^a1 mod p
-```
-
-**Share Verification (any player i checks their share):**
-```
-g^{s_i} ≡ C0 · C1^i (mod p)
-```
-*Proof:* `g^{f(i)} = g^{a + a1·i} = g^a · (g^{a1})^i = C0 · C1^i`
-
-**Partial Signature by player i:**
-```
-sigma_i = s_i · H_m  mod q
-```
-**Proof of correctness:** `g^{sigma_i} ≡ (C0·C1^i)^{H_m} (mod p)`
-
-**Lagrange Interpolation (players 1 & 2, reconstructing f(0) = a):**
-```
-λ_1 = (0-2)/(1-2) = 2    mod q
-λ_2 = (0-1)/(2-1) = -1   mod q
-
-S = sigma_1·λ_1 + sigma_2·λ_2 mod q
-  = H_m · (s_1·2 - s_2) mod q
-  = H_m · a mod q   ✓ (by Lagrange interpolation theorem)
-```
-
-**Final Verification:**
-```
-g^S ≡ C0^{H_m} (mod p)
-```
-*Proof:* `g^{a·H_m} = (g^a)^{H_m} = C0^{H_m}`
-
----
-
-## 6. Expected Output Summary
-
-| Script | Key Verification Lines |
-|--------|----------------------|
-| `01_hash_conversion.gp` | `Bit length: 256 bits` |
-| `02_elgamal_finite.gp` | `✓ DECRYPTION CORRECT: M' == M` |
-| | `✓ SIGNATURE VALID: LHS == RHS` |
-| `03_elgamal_ec.gp` | `ellisoncurve(E, G): 1` |
-| | `✓ DECRYPTION CORRECT: P_m' == P_m` |
-| | `✓ ECDSA SIGNATURE VALID: R'.x mod n == r` |
-| `04_pedersen_threshold.gp` | `✓ Share 1/2/3 VALID` |
-| | `✓ Partial signature 1/2/3 CORRECT` |
-| | `✓ THRESHOLD SIGNATURE VALID: g^S == C0^H_m` |
-
-> Every line with `✓` must appear. If any line shows `✗`, re-check the H_img value and ensure it is exactly 64 lowercase hex characters.
-
----
-
-## 7. Troubleshooting
-
-### Error: `gp: command not found`
-```bash
-sudo apt-get install -y pari-gp
-```
-
-### Error: `Image file 'student.jpg' not found`
-Make sure `student.jpg` exists in the project directory:
-```bash
-ls -la student.jpg
-```
-
-### Wrong hash length (not 64 characters)
-Re-run `bash extract_hash.sh student.jpg` and check the output. The hash must be exactly 64 characters.
-
-### Hash length says 64 but verification fails (`✗` appears)
-- Double-check you copied the full hash without spaces or newlines
-- Make sure you updated H_img in **all four** `.gp` scripts
-- Verify with: `grep "H_img" 01_hash_conversion.gp 02_elgamal_finite.gp 03_elgamal_ec.gp 04_pedersen_threshold.gp`
-
-### Safe prime generation takes too long
-This is normal on older hardware. The deterministic search from `nextprime(2^511)` typically completes in **under 10 seconds** on any modern CPU.
-
-### PARI/GP version error
-```bash
-gp --version
-# If < 2.11, upgrade:
-sudo apt-get upgrade pari-gp
-```
-
-### `issquare` or `ellinit` errors
-These functions require PARI/GP ≥ 2.9. If you see syntax errors, upgrade PARI/GP.
-
----
-
-## 8. Grading Rubric Reference
-
-| Category | Points | What to Check in Output |
-|----------|--------|------------------------|
-| Hash & Parameter Conversion | 1 | `01_hash_conversion.gp` runs, `m` printed, reductions shown |
-| ElGamal (Finite Field) | 3 | Script 02: decryption correct + signature valid |
-| ElGamal (Elliptic Curve) | 3 | Script 03: G on curve, EC decryption correct, ECDSA valid |
-| Pedersen Threshold | 3 | Script 04: all shares valid, all partial sigs correct, threshold sig valid |
-| **Total** | **10** | |
-
----
-
-## Quick Reference — All Commands
-
-```bash
-# One-time setup
-sudo apt-get install -y pari-gp
-chmod +x extract_hash.sh run_all.sh
-
-# Step 1: Place your image
-cp /path/to/your/photo.jpg ./student.jpg
-
-# Step 2: Extract hash
-bash extract_hash.sh student.jpg
-
-# Step 3: Update hash in all scripts (replace YOURHASH with actual hash)
-HASH=$(cat hash.txt)
-sed -i "s/a8d9e3f2b1c4762534890fedc219ba3456789012cdef0abcd1234567890abcde/$HASH/g" \
-    01_hash_conversion.gp 02_elgamal_finite.gp 03_elgamal_ec.gp 04_pedersen_threshold.gp
-
-# Step 4-7: Run scripts individually
-gp -q < 01_hash_conversion.gp
-gp -q < 02_elgamal_finite.gp
-gp -q < 03_elgamal_ec.gp
-gp -q < 04_pedersen_threshold.gp
-
-# OR run all at once
-bash run_all.sh
-```
-
----
-
-*Data Security Project — Comprehensive Cryptographic Implementation Suite*  
-*Implemented in PARI/GP using SHA-256 image hash as the master message element.*
-#   M a s t e r s - C y b e r - S e c u r i t y  
- 
+[image16]: <data:image/png;base64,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>
